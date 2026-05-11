@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>妈！我东西呢？</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fcfbf7; --paper: #fffdf8; --ink: #141414; --muted: #66625d;
+      --line: #1f1f1f; --soft-line: rgba(20,20,20,.14);
+      --shadow: 5px 5px 0 #111; --radius: 22px;
+      --primary: #01696f; --primary-light: #e0f0f0;
+      --space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;
+      --text-sm: clamp(.88rem,.84rem + .2vw,.98rem);
+      --text-base: clamp(1rem,.96rem + .2vw,1.08rem);
+      --text-lg: clamp(1.2rem,1.08rem + .6vw,1.5rem);
+      --text-xl: clamp(1.7rem,1.1rem + 2vw,2.5rem);
+      --text-hero: clamp(2.4rem,1.5rem + 4vw,4.8rem);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{font-family:'Noto Sans SC',system-ui,sans-serif;color:var(--ink);background:radial-gradient(circle at 10% 20%,rgba(0,0,0,.03) 0 2px,transparent 2px 100%),linear-gradient(180deg,#fffefb 0%,#faf8f2 100%);background-size:24px 24px,auto;min-height:100vh}
+    .wrap{width:min(1080px,calc(100% - 32px));margin:0 auto}
+    /* NAV */
+    header{padding:24px 0 14px}
+    .nav{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border:2px solid var(--line);border-radius:999px;padding:12px 16px;background:rgba(255,255,255,.88);box-shadow:3px 3px 0 rgba(0,0,0,.95)}
+    .brand{display:flex;align-items:center;gap:14px}
+    .logo{width:52px;height:52px;border:2px solid var(--line);border-radius:16px;display:grid;place-items:center;background:var(--paper);overflow:hidden;padding:0}
+    .logo img{width:100%;height:100%;object-fit:contain;display:block}
+    .brand-title{font-family:'ZCOOL XiaoWei',serif;font-size:1.7rem;font-weight:700;line-height:1;letter-spacing:.02em}
+    .muted{color:var(--muted);font-size:var(--text-sm)}
+    .nav-links{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .nav-link,.btn,.mini-btn{appearance:none;text-decoration:none;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:999px;padding:12px 18px;font-weight:700;box-shadow:3px 3px 0 #111;cursor:pointer;transition:.18s ease;font-size:inherit;font-family:inherit}
+    .nav-link:hover,.btn:hover,.mini-btn:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 #111}
+    .nav-link.active{background:#111;color:#fff}
+    .btn-primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+    .btn-primary:hover{background:#014e53;border-color:#014e53}
+    /* LAYOUT */
+    main{padding-bottom:52px}
+    .page{display:none}
+    .page.active{display:block}
+    .hero,.panel{background:var(--paper);border:2px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+    .hero{max-width:860px;padding:32px;margin:0 auto 24px;text-align:center}
+    h1{margin:0 0 12px;font-family:'ZCOOL XiaoWei',serif;font-size:var(--text-hero);line-height:1.05}
+    h2.section-title{font-family:'ZCOOL XiaoWei',serif;font-size:var(--text-xl);margin:0 0 8px}
+    .sub{font-size:var(--text-lg);color:var(--muted);margin:0 auto 20px}
+    .hero-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+    .panel{padding:24px;margin-bottom:24px}
+    .section-desc{color:var(--muted);margin:0 0 18px}
+    .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+    label{display:block;margin-bottom:8px;font-weight:700}
+    input[type="text"],input[type="email"],input[type="password"],input[type="file"],textarea{width:100%;border:2px solid var(--line);border-radius:14px;background:#fff;padding:14px 16px;font:inherit;color:inherit}
+    input:focus,textarea:focus{outline:2px solid var(--primary);outline-offset:2px}
+    .field{margin-bottom:14px}
+    .actions-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
+    .mini-btn{padding:10px 14px;font-size:1rem}
+    /* CARDS */
+    .storage-list,.result-area{display:grid;gap:16px}
+    .record-card,.result-card{display:grid;grid-template-columns:88px 1fr auto;gap:24px;align-items:center;border:2px solid var(--line);border-radius:18px;background:#fff;padding:16px;box-shadow:3px 3px 0 #111}
+    .thumb{width:88px;height:88px;border:2px dashed var(--line);border-radius:16px;background:#f5f3ee;display:grid;place-items:center;overflow:hidden}
+    .thumb img{width:100%;height:100%;object-fit:cover}
+    .score,.meta-pill{border:2px solid var(--line);border-radius:999px;padding:8px 12px;background:#fff;font-weight:700;white-space:nowrap}
+    .tagline{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+    .tag{border:1.8px dashed var(--line);border-radius:999px;padding:4px 10px;font-size:.88rem}
+    .tips,.empty,.summary-box{border:2px solid var(--line);border-radius:18px;background:rgba(255,255,255,.7);padding:18px}
+    .empty{text-align:center;color:var(--muted);padding:40px}
+    .recommend-pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+    .rec-pill{background:var(--primary-light);border:1.5px solid var(--primary);border-radius:999px;padding:5px 12px;font-size:.9rem;cursor:pointer;transition:.15s}
+    .rec-pill:hover{background:var(--primary);color:#fff}
+    /* AUTH */
+    .auth-wrap{max-width:440px;margin:0 auto;padding-top:32px}
+    .auth-tabs{display:flex;gap:0;margin-bottom:0;border:2px solid var(--line);border-radius:16px 16px 0 0;overflow:hidden}
+    .auth-tab{flex:1;padding:14px;text-align:center;font-weight:700;cursor:pointer;background:#f5f3ee;border:none;font-family:inherit;font-size:1rem;transition:.15s}
+    .auth-tab.active{background:#fff;color:var(--primary)}
+    .auth-panel{background:#fff;border:2px solid var(--line);border-top:none;border-radius:0 0 16px 16px;padding:28px;box-shadow:var(--shadow)}
+    .auth-form{display:none}
+    .auth-form.active{display:block}
+    .alert{border:2px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:14px;font-size:.95rem}
+    .alert-error{background:#ffeef0;border-color:#d9534f;color:#a02020}
+    .alert-success{background:#eaffea;border-color:#3c763d;color:#2a5c2a}
+    /* USER BAR */
+    .user-bar{display:flex;align-items:center;gap:10px}
+    .avatar{width:34px;height:34px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;font-weight:700;font-size:.9rem;border:2px solid var(--line)}
+    /* SPINNER */
+    .spinner{display:inline-block;width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--primary);border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    /* FOOTER */
+    .footer{color:var(--muted);font-size:var(--text-sm);padding-top:8px}
+    /* RESPONSIVE */
+    @media(max-width:900px){.grid{grid-template-columns:1fr}.record-card,.result-card{grid-template-columns:72px 1fr}.score,.meta-pill{grid-column:2;justify-self:start}}
+    @media(max-width:560px){.wrap{width:min(100% - 20px,1080px)}.hero,.panel{padding:18px}.brand-title{font-size:1.4rem}.nav{border-radius:24px}}
+  </style>
+</head>
+<body>
+<a style="position:absolute;left:-999px" href="#app">跳到主要内容</a>
+<header class="wrap">
+  <div class="nav" aria-label="顶部导航">
+    <div class="brand">
+      <div class="logo"><img src="https://image.pollinations.ai/prompt/white%20cat%20big%20round%20mouth%20meme%20close%20up?width=128&height=128&nologo=true" alt="logo" width="52" height="52" /></div>
+      <div>
+        <div class="brand-title">妈！我东西呢？</div>
+        <div class="muted" style="margin-top:4px">寻物助手</div>
+      </div>
+    </div>
+    <nav class="nav-links" aria-label="页面导航">
+      <a class="nav-link" href="#home" data-route-link="home">首页</a>
+      <span id="authNavItems" style="display:none;display:flex;gap:10px;align-items:center">
+        <a class="nav-link" href="#record" data-route-link="record">录入</a>
+        <a class="nav-link" href="#search" data-route-link="search">搜索</a>
+      </span>
+      <div id="userBar" class="user-bar" style="display:none">
+        <div class="avatar" id="avatarInitial">U</div>
+        <button class="mini-btn" id="logoutBtn">退出</button>
+      </div>
+      <a class="nav-link" id="loginNavBtn" href="#auth" data-route-link="auth">登录 / 注册</a>
+    </nav>
+  </div>
+</header>
+
+<main id="app" class="wrap">
+
+  <!-- 首页 -->
+  <section class="page" data-route="home">
+    <div class="hero">
+      <h1>一个独属于你的<br>可搜索记忆地图</h1>
+      <p class="sub">随手记位置，随时查历史，随习惯推荐。</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" type="button" data-go="record">开始录入</button>
+        <button class="btn" type="button" data-go="search">搜索物品</button>
+      </div>
+    </div>
+    <div class="panel" style="max-width:860px;margin:0 auto 24px;text-align:center">
+      <p style="font-size:var(--text-lg);margin-bottom:16px;font-weight:700">怎么用？</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;text-align:left">
+        <div><b>① 注册账号</b><br><span class="muted">数据只属于你，别人看不到。</span></div>
+        <div><b>② 录入物品</b><br><span class="muted">拍照或语音，秒速记下位置。</span></div>
+        <div><b>③ 随时搜索</b><br><span class="muted">关键词搜出位置和放置习惯。</span></div>
+        <div><b>④ 智能推荐</b><br><span class="muted">根据你的习惯，自动建议常用位置。</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 登录/注册 -->
+  <section class="page" data-route="auth">
+    <div class="auth-wrap">
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-auth-tab="login">登录</button>
+        <button class="auth-tab" data-auth-tab="register">注册</button>
+      </div>
+      <div class="auth-panel">
+        <div id="authAlert"></div>
+        <!-- 登录表单 -->
+        <form class="auth-form active" id="loginForm" data-auth-form="login" novalidate>
+          <div class="field"><label for="loginEmail">邮箱</label><input id="loginEmail" type="email" placeholder="your@email.com" required /></div>
+          <div class="field"><label for="loginPassword">密码</label><input id="loginPassword" type="password" placeholder="请输入密码" required /></div>
+          <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center" id="loginSubmit">登录</button>
+        </form>
+        <!-- 注册表单 -->
+        <form class="auth-form" id="registerForm" data-auth-form="register" novalidate>
+          <div class="field"><label for="regEmail">邮箱</label><input id="regEmail" type="email" placeholder="your@email.com" required /></div>
+          <div class="field"><label for="regPassword">密码</label><input id="regPassword" type="password" placeholder="至少 8 位" required /></div>
+          <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center" id="registerSubmit">注册</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- 录入 -->
+  <section class="page" data-route="record">
+    <div class="page-head">
+      <div><h2 class="section-title">物品录入</h2><p class="section-desc">填写物品信息并保存，支持语音 + 拍照 + 手工任意组合。</p></div>
+    </div>
+    <div class="grid">
+      <section class="panel">
+        <div class="field">
+          <label for="itemName">物品名称</label>
+          <input id="itemName" type="text" placeholder="例如：护照、毕业证、钥匙" />
+        </div>
+        <div class="field">
+          <label for="itemLocation">存放位置</label>
+          <input id="itemLocation" type="text" placeholder="例如：书房抽屉第二层" />
+          <div id="recommendPills" class="recommend-pills"></div>
+        </div>
+        <div class="field">
+          <label for="itemCategory">物品类别</label>
+          <input id="itemCategory" type="text" placeholder="例如：证件、电子、衣物、书籍" />
+        </div>
+        <div class="field">
+          <label for="itemHabit">补充说明</label>
+          <input id="itemHabit" type="text" placeholder="例如：重要文件通常与票据放在一起" />
+        </div>
+        <div class="field">
+          <label>上传图片</label>
+          <div class="actions-row" style="margin-top:8px">
+            <label class="mini-btn" for="itemPhoto" style="display:inline-flex;align-items:center">选择文件</label>
+            <label class="mini-btn" for="cameraPhoto" style="display:inline-flex;align-items:center">手机拍照</label>
+          </div>
+          <input id="itemPhoto" type="file" accept="image/*" style="display:none" />
+          <input id="cameraPhoto" type="file" accept="image/*" capture="environment" style="display:none" />
+          <div id="photoPreview" style="margin-top:10px"></div>
+        </div>
+        <div class="field">
+          <label>辅助录入</label>
+          <div class="actions-row" style="margin-top:8px">
+            <button id="voiceBtn" class="mini-btn" type="button">🎙 语音录入</button>
+            <button id="analyzeBtn" class="mini-btn" type="button">🔍 识别图片</button>
+          </div>
+          <div id="analyzeResult" style="margin-top:10px;font-size:.92rem;color:var(--muted)"></div>
+        </div>
+        <div class="actions-row" style="margin-top:4px">
+          <button class="btn btn-primary" id="saveBtn" type="button">保存物品</button>
+          <button class="btn" type="button" data-go="search">去搜索</button>
+        </div>
+        <div id="saveMsg" style="margin-top:12px"></div>
+      </section>
+
+      <section class="panel">
+        <h3 style="font-family:'ZCOOL XiaoWei',serif;font-size:var(--text-lg);margin-bottom:16px">已保存物品</h3>
+        <div id="storageList" class="storage-list"><div class="empty">暂无记录，快去录入吧！</div></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- 搜索 -->
+  <section class="page" data-route="search">
+    <div class="page-head">
+      <div><h2 class="section-title">搜索物品</h2><p class="section-desc">输入物品名或位置关键词，快速找到它。</p></div>
+    </div>
+    <div class="panel" style="max-width:700px;margin:0 auto 24px">
+      <div class="field">
+        <label for="searchInput">搜索关键词</label>
+        <input id="searchInput" type="text" placeholder="例如：护照、证件、书房" />
+      </div>
+      <div class="actions-row">
+        <button id="searchBtn" class="btn btn-primary" type="button">搜索</button>
+        <button id="clearBtn" class="btn" type="button">清空</button>
+      </div>
+    </div>
+    <div id="resultArea" class="result-area"></div>
+  </section>
+
+</main>
+
+<script>
+const API_BASE = 'https://mama-wo-dongxi-ne-backend-production.up.railway.app';
+
+// ─── State ───────────────────────────────────────────────────────────────────
+const state = {
+  token: null,
+  user: null,
+  items: [],
+  mediaRecorder: null,
+  audioChunks: [],
+  currentPhotoFile: null,
+  currentPhotoDataUrl: null,
+};
+
+// ─── Auth helpers ─────────────────────────────────────────────────────────────
+function getToken() { return state.token; }
+function authHeaders() { return { 'Authorization': 'Bearer ' + getToken(), 'Content-Type': 'application/json' }; }
+
+function saveSession(token, user) {
+  state.token = token;
+  state.user = user;
+}
+function clearSession() { state.token = null; state.user = null; state.items = []; }
+
+function updateNavForAuth() {
+  const loggedIn = !!state.token;
+  document.getElementById('authNavItems').style.display = loggedIn ? 'flex' : 'none';
+  document.getElementById('userBar').style.display = loggedIn ? 'flex' : 'none';
+  document.getElementById('loginNavBtn').style.display = loggedIn ? 'none' : '';
+  if (loggedIn && state.user) {
+    document.getElementById('avatarInitial').textContent = (state.user.email || 'U')[0].toUpperCase();
+  }
+}
+
+// ─── API ──────────────────────────────────────────────────────────────────────
+async function apiPost(path, body) {
+  const res = await fetch(API_BASE + path, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(body) });
+  return res.json();
+}
+async function apiAuth(path, body) {
+  const res = await fetch(API_BASE + path, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(body) });
+  return { ok: res.ok, data: await res.json() };
+}
+async function apiFetch(path) {
+  const res = await fetch(API_BASE + path, { headers: { 'Authorization': 'Bearer ' + getToken() } });
+  if (!res.ok) throw new Error('fetch_failed');
+  return res.json();
+}
+async function apiSave(item) {
+  const res = await fetch(API_BASE + '/api/items', { method:'POST', headers: authHeaders(), body: JSON.stringify(item) });
+  return res.json();
+}
+async function apiSearch(q) {
+  const res = await fetch(API_BASE + '/api/items?q=' + encodeURIComponent(q), { headers: { 'Authorization': 'Bearer ' + getToken() } });
+  return res.json();
+}
+async function apiRecommend(params) {
+  const qs = new URLSearchParams(params).toString();
+  const res = await fetch(API_BASE + '/api/recommend?' + qs, { headers: { 'Authorization': 'Bearer ' + getToken() } });
+  return res.json();
+}
+
+// ─── OpenAI proxies ──────────────────────────────────────────────────────────
+async function transcribeAudio(audioBlob) {
+  const fd = new FormData();
+  fd.append('file', audioBlob, 'recording.webm');
+  const res = await fetch(API_BASE + '/api/speech-to-text', { method:'POST', body: fd });
+  return res.json();
+}
+async function analyzeImage(file) {
+  const fd = new FormData();
+  fd.append('file', file, file.name || 'photo.jpg');
+  const res = await fetch(API_BASE + '/api/vision-analyze', { method:'POST', body: fd });
+  return res.json();
+}
+
+// ─── Load items ───────────────────────────────────────────────────────────────
+async function loadItems() {
+  if (!state.token) return;
+  try {
+    state.items = await apiFetch('/api/items');
+    renderStorageList();
+  } catch(e) { console.warn('loadItems failed', e); }
+}
+
+// ─── Recommend ────────────────────────────────────────────────────────────────
+async function loadRecommend() {
+  const pills = document.getElementById('recommendPills');
+  pills.innerHTML = '';
+  if (!state.token) return;
+  const name = document.getElementById('itemName').value.trim();
+  const cat = document.getElementById('itemCategory').value.trim();
+  if (!name && !cat) return;
+  try {
+    const params = cat ? { category: cat } : { name };
+    const data = await apiRecommend(params);
+    if (!data.recommendations?.length) return;
+    pills.innerHTML = '<span style="font-size:.85rem;color:var(--muted);margin-right:4px">历史推荐：</span>';
+    data.recommendations.forEach(r => {
+      const pill = document.createElement('button');
+      pill.className = 'rec-pill';
+      pill.type = 'button';
+      pill.textContent = r.location + (r.count > 1 ? ` ×${r.count}` : '');
+      pill.addEventListener('click', () => { document.getElementById('itemLocation').value = r.location; });
+      pills.appendChild(pill);
+    });
+  } catch(e) {}
+}
+
+// ─── Render ───────────────────────────────────────────────────────────────────
+function renderStorageList() {
+  const el = document.getElementById('storageList');
+  if (!state.items.length) { el.innerHTML = '<div class="empty">暂无记录，快去录入吧！</div>'; return; }
+  el.innerHTML = state.items.map(item => `
+    <div class="record-card">
+      <div class="thumb">${item.image_url
+        ? `<img src="${item.image_url}" alt="${item.name}" loading="lazy" />`
+        : '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#bbb" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>'
+      }</div>
+      <div>
+        <b style="font-size:1.05rem">${item.name}</b>
+        <div style="color:var(--muted);margin-top:4px;font-size:.93rem">${item.location || '位置未填写'}</div>
+        ${item.caption ? `<div style="font-size:.88rem;color:var(--muted);margin-top:2px">${item.caption}</div>` : ''}
+        <div class="tagline">${item.category ? `<span class="tag">${item.category}</span>` : ''}</div>
+      </div>
+      <div class="meta-pill" style="font-size:.82rem">${new Date(item.created_at).toLocaleDateString('zh-CN')}</div>
+    </div>`).join('');
+}
+
+function renderResults(items, query) {
+  const el = document.getElementById('resultArea');
+  if (!items.length) {
+    el.innerHTML = `<div class="empty">未找到「${query}」相关物品</div>`;
+    return;
+  }
+  el.innerHTML = items.map(item => `
+    <div class="result-card">
+      <div class="thumb">${item.image_url
+        ? `<img src="${item.image_url}" alt="${item.name}" loading="lazy" />`
+        : '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#bbb" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>'
+      }</div>
+      <div>
+        <b style="font-size:1.05rem">${item.name}</b>
+        <div style="color:var(--muted);margin-top:4px">${item.location || '位置未填写'}</div>
+        ${item.caption ? `<div style="font-size:.88rem;color:var(--muted);margin-top:2px">${item.caption}</div>` : ''}
+        <div class="tagline">${item.category ? `<span class="tag">${item.category}</span>` : ''}</div>
+      </div>
+      <div class="meta-pill" style="font-size:.82rem">${new Date(item.created_at).toLocaleDateString('zh-CN')}</div>
+    </div>`).join('');
+}
+
+// ─── Auth UI ──────────────────────────────────────────────────────────────────
+function showAuthAlert(msg, type='error') {
+  const el = document.getElementById('authAlert');
+  el.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+}
+function clearAuthAlert() { document.getElementById('authAlert').innerHTML = ''; }
+
+document.querySelectorAll('[data-auth-tab]').forEach(tab => {
+  tab.addEventListener('click', () => {
+    const which = tab.dataset.authTab;
+    document.querySelectorAll('[data-auth-tab]').forEach(t => t.classList.toggle('active', t.dataset.authTab === which));
+    document.querySelectorAll('[data-auth-form]').forEach(f => f.classList.toggle('active', f.dataset.authForm === which));
+    clearAuthAlert();
+  });
+});
+
+document.getElementById('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  clearAuthAlert();
+  const btn = document.getElementById('loginSubmit');
+  btn.innerHTML = '<span class="spinner"></span>登录中…';
+  btn.disabled = true;
+  const { ok, data } = await apiAuth('/auth/login', {
+    email: document.getElementById('loginEmail').value,
+    password: document.getElementById('loginPassword').value,
+  });
+  btn.innerHTML = '登录'; btn.disabled = false;
+  if (!ok) { showAuthAlert(data.error === 'invalid_credentials' ? '邮箱或密码错误' : (data.error || '登录失败')); return; }
+  saveSession(data.token, data.user);
+  updateNavForAuth();
+  await loadItems();
+  setRoute('record');
+});
+
+document.getElementById('registerForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  clearAuthAlert();
+  const pw = document.getElementById('regPassword').value;
+  if (pw.length < 8) { showAuthAlert('密码至少 8 位'); return; }
+  const btn = document.getElementById('registerSubmit');
+  btn.innerHTML = '<span class="spinner"></span>注册中…';
+  btn.disabled = true;
+  const { ok, data } = await apiAuth('/auth/register', {
+    email: document.getElementById('regEmail').value,
+    password: pw,
+  });
+  btn.innerHTML = '注册'; btn.disabled = false;
+  if (!ok) { showAuthAlert(data.error === 'email_already_exists' ? '该邮箱已注册，请直接登录' : (data.error || '注册失败')); return; }
+  saveSession(data.token, data.user);
+  updateNavForAuth();
+  await loadItems();
+  setRoute('record');
+});
+
+document.getElementById('logoutBtn').addEventListener('click', () => {
+  clearSession();
+  updateNavForAuth();
+  setRoute('home');
+});
+
+// ─── Voice ────────────────────────────────────────────────────────────────────
+function startVoiceInput() {
+  const btn = document.getElementById('voiceBtn');
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { alert('当前浏览器不支持录音'); return; }
+  navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+    state.audioChunks = [];
+    const rec = new MediaRecorder(stream);
+    state.mediaRecorder = rec;
+    rec.ondataavailable = e => { if (e.data.size) state.audioChunks.push(e.data); };
+    rec.onstop = async () => {
+      btn.innerHTML = '<span class="spinner"></span>识别中…';
+      btn.disabled = true;
+      try {
+        const blob = new Blob(state.audioChunks, { type: 'audio/webm' });
+        const data = await transcribeAudio(blob);
+        const text = data.text || '';
+        if (text) {
+          const inMatch = text.match(/(.+?)(?:放在|放到|存在|存放在|在)(.+)/);
+          const nameField = document.getElementById('itemName');
+          const locationField = document.getElementById('itemLocation');
+          const habitField = document.getElementById('itemHabit');
+          if (inMatch) {
+            const guessName = inMatch[1].trim();
+            const guessLoc = inMatch[2].replace(/[。，,.]+$/, '').trim();
+            if (guessName) nameField.value = guessName;
+            if (guessLoc) locationField.value = guessLoc;
+          } else {
+            const chunk = text.split('在')[0].split('，')[0].split(',')[0].trim();
+            if (chunk) nameField.value = chunk;
+          }
+          habitField.value = text;
+          document.getElementById('analyzeResult').textContent = '🎙 语音识别：' + text;
+          loadRecommend();
+        } else {
+          document.getElementById('analyzeResult').textContent = '未能识别语音内容，请重试';
+        }
+      } catch(e) { document.getElementById('analyzeResult').textContent = '语音识别失败，请重试'; }
+      btn.innerHTML = '🎙 语音录入'; btn.disabled = false;
+      stream.getTracks().forEach(t => t.stop());
+    };
+    rec.start();
+    btn.innerHTML = '⏹ 停止录音';
+    setTimeout(() => { if (rec.state !== 'inactive') rec.stop(); }, 5000);
+    btn.onclick = () => { if (rec.state !== 'inactive') rec.stop(); };
+  }).catch(() => alert('麦克风权限获取失败'));
+}
+
+// ─── Photo ────────────────────────────────────────────────────────────────────
+function handlePhotoSelect(file) {
+  if (!file) return;
+  state.currentPhotoFile = file;
+  const reader = new FileReader();
+  reader.onload = e => {
+    state.currentPhotoDataUrl = e.target.result;
+    document.getElementById('photoPreview').innerHTML =
+      `<img src="${e.target.result}" alt="预览" style="max-width:100%;border-radius:12px;border:2px solid var(--line);margin-top:8px" loading="lazy" />`;
+  };
+  reader.readAsDataURL(file);
+}
+
+async function analyzePhoto() {
+  const file = state.currentPhotoFile;
+  if (!file) { alert('请先选择或拍摄图片'); return; }
+  const btn = document.getElementById('analyzeBtn');
+  btn.innerHTML = '<span class="spinner"></span>识别中…';
+  btn.disabled = true;
+  try {
+    const data = await analyzeImage(file);
+    const filled = [];
+    if (data.object_name) { document.getElementById('itemName').value = data.object_name; filled.push('名称'); }
+    if (data.suggested_location) { document.getElementById('itemLocation').value = data.suggested_location; filled.push('位置'); }
+    if (data.category) { document.getElementById('itemCategory').value = data.category; filled.push('类别'); }
+    if (data.caption) { document.getElementById('itemHabit').value = data.caption; filled.push('说明'); }
+    document.getElementById('analyzeResult').textContent = filled.length
+      ? '✓ 已自动填入：' + filled.join('、') + '，可编辑修改'
+      : '识别完成，未提取到结构化信息';
+    loadRecommend();
+  } catch(e) { alert('图像识别失败'); }
+  btn.innerHTML = '🔍 识别图片'; btn.disabled = false;
+}
+
+// ─── Save ─────────────────────────────────────────────────────────────────────
+async function saveItem() {
+  if (!state.token) { setRoute('auth'); return; }
+  const name = document.getElementById('itemName').value.trim();
+  if (!name) { alert('请填写物品名称'); return; }
+  const btn = document.getElementById('saveBtn');
+  btn.innerHTML = '<span class="spinner"></span>保存中…';
+  btn.disabled = true;
+  const payload = {
+    name,
+    location: document.getElementById('itemLocation').value.trim(),
+    caption: document.getElementById('itemHabit').value.trim(),
+    category: document.getElementById('itemCategory').value.trim(),
+    image_url: state.currentPhotoDataUrl || null,
+  };
+  try {
+    const saved = await apiSave(payload);
+    if (saved.id) {
+      state.items.unshift(saved);
+      renderStorageList();
+      document.getElementById('itemName').value = '';
+      document.getElementById('itemLocation').value = '';
+      document.getElementById('itemCategory').value = '';
+      document.getElementById('itemHabit').value = '';
+      document.getElementById('photoPreview').innerHTML = '';
+      document.getElementById('analyzeResult').textContent = '';
+      document.getElementById('recommendPills').innerHTML = '';
+      state.currentPhotoFile = null; state.currentPhotoDataUrl = null;
+      document.getElementById('saveMsg').innerHTML = '<span style="color:var(--primary);font-weight:700">✓ 保存成功！</span>';
+      setTimeout(() => { document.getElementById('saveMsg').innerHTML = ''; }, 2500);
+    }
+  } catch(e) { alert('保存失败'); }
+  btn.innerHTML = '保存物品'; btn.disabled = false;
+}
+
+// ─── Search ───────────────────────────────────────────────────────────────────
+async function doSearch() {
+  if (!state.token) { setRoute('auth'); return; }
+  const q = document.getElementById('searchInput').value.trim();
+  if (!q) return;
+  const btn = document.getElementById('searchBtn');
+  btn.innerHTML = '<span class="spinner"></span>搜索中…';
+  btn.disabled = true;
+  try {
+    const items = await apiSearch(q);
+    renderResults(items, q);
+  } catch(e) { alert('搜索失败'); }
+  btn.innerHTML = '搜索'; btn.disabled = false;
+}
+
+// ─── Routing ──────────────────────────────────────────────────────────────────
+function setRoute(route) {
+  const valid = ['home','record','search','auth'];
+  if (!valid.includes(route)) route = 'home';
+  if ((route === 'record' || route === 'search') && !state.token) { setRoute('auth'); return; }
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.dataset.route === route));
+  document.querySelectorAll('[data-route-link]').forEach(a => a.classList.toggle('active', a.dataset.routeLink === route));
+  if (route === 'record') loadItems();
+  location.hash = route;
+}
+function handleHash() {
+  const h = location.hash.slice(1) || 'home';
+  setRoute(h);
+}
+
+// ─── Events ───────────────────────────────────────────────────────────────────
+document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => setRoute(b.dataset.go)));
+document.querySelectorAll('[data-route-link]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); setRoute(a.dataset.routeLink); }));
+document.getElementById('voiceBtn').addEventListener('click', startVoiceInput);
+document.getElementById('analyzeBtn').addEventListener('click', analyzePhoto);
+document.getElementById('saveBtn').addEventListener('click', saveItem);
+document.getElementById('searchBtn').addEventListener('click', doSearch);
+document.getElementById('clearBtn').addEventListener('click', () => { document.getElementById('searchInput').value = ''; document.getElementById('resultArea').innerHTML = ''; });
+document.getElementById('searchInput').addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
+document.getElementById('itemPhoto').addEventListener('change', e => handlePhotoSelect(e.target.files[0]));
+document.getElementById('cameraPhoto').addEventListener('change', e => handlePhotoSelect(e.target.files[0]));
+['itemName','itemCategory'].forEach(id => {
+  document.getElementById(id).addEventListener('blur', loadRecommend);
+});
+
+window.addEventListener('hashchange', handleHash);
+handleHash();
+updateNavForAuth();
+</script>
+</body>
+</html>
